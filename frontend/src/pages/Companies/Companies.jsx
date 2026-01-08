@@ -54,23 +54,26 @@ const Companies = () => {
     return () => clearTimeout(timer);
   }, [searchTerm]);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (editingCompany) {
-      setCompanies(companies.map(c => c.id === editingCompany.id ? { ...c, ...formData } : c));
-      toast({ title: 'Company updated successfully' });
-    } else {
-      const newCompany = {
-        id: Date.now().toString(),
-        ...formData,
-        contacts: 0,
-        deals: 0
-      };
-      setCompanies([...companies, newCompany]);
-      toast({ title: 'Company created successfully' });
+    try {
+      if (editingCompany) {
+        await companiesAPI.update(editingCompany.id, formData);
+        toast({ title: 'Company updated successfully' });
+      } else {
+        await companiesAPI.create(formData);
+        toast({ title: 'Company created successfully' });
+      }
+      setIsDialogOpen(false);
+      resetForm();
+      fetchCompanies();
+    } catch (error) {
+      toast({ 
+        title: 'Error', 
+        description: error.response?.data?.detail || 'Operation failed',
+        variant: 'destructive' 
+      });
     }
-    setIsDialogOpen(false);
-    resetForm();
   };
 
   const handleEdit = (company) => {
@@ -87,9 +90,18 @@ const Companies = () => {
     setIsDialogOpen(true);
   };
 
-  const handleDelete = (id) => {
-    setCompanies(companies.filter(c => c.id !== id));
-    toast({ title: 'Company deleted successfully' });
+  const handleDelete = async (id) => {
+    try {
+      await companiesAPI.delete(id);
+      toast({ title: 'Company deleted successfully' });
+      fetchCompanies();
+    } catch (error) {
+      toast({ 
+        title: 'Error', 
+        description: 'Failed to delete company', 
+        variant: 'destructive' 
+      });
+    }
   };
 
   const resetForm = () => {
