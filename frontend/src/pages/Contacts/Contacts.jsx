@@ -88,9 +88,18 @@ const Contacts = () => {
     setIsDialogOpen(true);
   };
 
-  const handleDelete = (id) => {
-    setContacts(contacts.filter(c => c.id !== id));
-    toast({ title: 'Contact deleted successfully' });
+  const handleDelete = async (id) => {
+    try {
+      await contactsAPI.delete(id);
+      toast({ title: 'Contact deleted successfully' });
+      fetchContacts();
+    } catch (error) {
+      toast({ 
+        title: 'Error', 
+        description: 'Failed to delete contact', 
+        variant: 'destructive' 
+      });
+    }
   };
 
   const resetForm = () => {
