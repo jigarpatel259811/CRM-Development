@@ -60,7 +60,7 @@ const Register = () => {
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-1 text-center">
           <CardTitle className="text-3xl font-bold">Create Account</CardTitle>
-          <CardDescription>Sign up to get started with Zoho CRM</CardDescription>
+          <CardDescription>Sign up to get started with Human's AI CRM</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
