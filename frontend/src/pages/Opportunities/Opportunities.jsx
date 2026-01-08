@@ -254,6 +254,11 @@ const Opportunities = () => {
         </div>
 
         {/* Kanban Board */}
+        {loading ? (
+          <div className="flex items-center justify-center py-12">
+            <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+          </div>
+        ) : (
         <div className="flex gap-4 overflow-x-auto pb-4">
           {pipelineStages.slice(0, 5).map((stage) => {
             const stageOpps = getOpportunitiesByStage(stage.id);
