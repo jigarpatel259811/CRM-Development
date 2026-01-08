@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { mockOpportunities, pipelineStages } from '../../mock';
+import React, { useState, useEffect } from 'react';
+import { opportunitiesAPI } from '../../services/api';
+import { pipelineStages } from '../../mock';
 import { Card, CardContent } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
@@ -7,12 +8,13 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Label } from '../../components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
 import { useToast } from '../../hooks/use-toast';
-import { Plus, DollarSign, Calendar, User, Building2 } from 'lucide-react';
+import { Plus, DollarSign, Calendar, User, Building2, Loader2 } from 'lucide-react';
 
 const Opportunities = () => {
   const { toast } = useToast();
-  const [opportunities, setOpportunities] = useState(mockOpportunities);
+  const [opportunities, setOpportunities] = useState([]);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [formData, setFormData] = useState({
     title: '',
     company: '',
@@ -23,6 +25,26 @@ const Opportunities = () => {
     owner: 'John Doe',
     contact: ''
   });
+
+  useEffect(() => {
+    fetchOpportunities();
+  }, []);
+
+  const fetchOpportunities = async () => {
+    try {
+      setLoading(true);
+      const response = await opportunitiesAPI.getAll();
+      setOpportunities(response.data.opportunities);
+    } catch (error) {
+      toast({ 
+        title: 'Error', 
+        description: 'Failed to fetch opportunities', 
+        variant: 'destructive' 
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
