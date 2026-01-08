@@ -122,7 +122,7 @@ const Dashboard = () => {
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
-                {mockChartData.pipelineByStage.map((item, index) => (
+                {chartData.pipelineByStage.map((item, index) => (
                   <div key={index} className="flex items-center justify-between">
                     <span className="text-sm font-medium text-gray-600">{item.stage}</span>
                     <div className="flex items-center gap-3 flex-1 ml-4">
