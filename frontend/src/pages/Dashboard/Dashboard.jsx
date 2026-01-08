@@ -1,17 +1,56 @@
-import React from 'react';
-import { mockDashboardStats, mockChartData, mockActivities, mockTasks } from '../../mock';
+import React, { useState, useEffect } from 'react';
+import { dashboardAPI, activitiesAPI, tasksAPI } from '../../services/api';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
-import { Users, Building2, Target, DollarSign, TrendingUp, Mail, Activity, CheckCircle } from 'lucide-react';
+import { Users, Building2, Target, DollarSign, TrendingUp, Mail, Activity, CheckCircle, Loader2 } from 'lucide-react';
 
 const Dashboard = () => {
-  const stats = [
-    { label: 'Total Contacts', value: mockDashboardStats.totalContacts, icon: Users, color: 'text-blue-600', bg: 'bg-blue-50' },
-    { label: 'Companies', value: mockDashboardStats.totalCompanies, icon: Building2, color: 'text-purple-600', bg: 'bg-purple-50' },
-    { label: 'Active Deals', value: mockDashboardStats.activeDeals, icon: Target, color: 'text-green-600', bg: 'bg-green-50' },
-    { label: 'Revenue', value: `$${(mockDashboardStats.revenue / 1000).toFixed(0)}K`, icon: DollarSign, color: 'text-emerald-600', bg: 'bg-emerald-50' },
-    { label: 'Pipeline Value', value: `$${(mockDashboardStats.pipelineValue / 1000).toFixed(0)}K`, icon: TrendingUp, color: 'text-orange-600', bg: 'bg-orange-50' },
-    { label: 'Tasks Done', value: mockDashboardStats.tasksCompleted, icon: CheckCircle, color: 'text-indigo-600', bg: 'bg-indigo-50' },
+  const [stats, setStats] = useState(null);
+  const [chartData, setChartData] = useState(null);
+  const [activities, setActivities] = useState([]);
+  const [tasks, setTasks] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchDashboardData();
+  }, []);
+
+  const fetchDashboardData = async () => {
+    try {
+      setLoading(true);
+      const [statsRes, chartsRes, activitiesRes, tasksRes] = await Promise.all([
+        dashboardAPI.getStats(),
+        dashboardAPI.getCharts(),
+        activitiesAPI.getAll(),
+        tasksAPI.getAll()
+      ]);
+      
+      setStats(statsRes.data);
+      setChartData(chartsRes.data);
+      setActivities(activitiesRes.data.activities.slice(0, 4));
+      setTasks(tasksRes.data.tasks.slice(0, 4));
+    } catch (error) {
+      console.error('Failed to fetch dashboard data:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading || !stats || !chartData) {
+    return (
+      <div className="flex-1 flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+      </div>
+    );
+  }
+
+  const statsCards = [
+    { label: 'Total Contacts', value: stats.totalContacts, icon: Users, color: 'text-blue-600', bg: 'bg-blue-50' },
+    { label: 'Companies', value: stats.totalCompanies, icon: Building2, color: 'text-purple-600', bg: 'bg-purple-50' },
+    { label: 'Active Deals', value: stats.activeDeals, icon: Target, color: 'text-green-600', bg: 'bg-green-50' },
+    { label: 'Revenue', value: `$${(stats.revenue / 1000).toFixed(0)}K`, icon: DollarSign, color: 'text-emerald-600', bg: 'bg-emerald-50' },
+    { label: 'Pipeline Value', value: `$${(stats.pipelineValue / 1000).toFixed(0)}K`, icon: TrendingUp, color: 'text-orange-600', bg: 'bg-orange-50' },
+    { label: 'Tasks Done', value: stats.tasksCompleted, icon: CheckCircle, color: 'text-indigo-600', bg: 'bg-indigo-50' },
   ];
 
   return (
