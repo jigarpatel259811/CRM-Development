@@ -188,7 +188,7 @@ const Dashboard = () => {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {mockTasks.slice(0, 4).map((task) => (
+                {tasks.map((task) => (
                   <div key={task.id} className="flex items-start gap-3 pb-4 border-b last:border-b-0">
                     <input type="checkbox" className="mt-1" defaultChecked={task.status === 'Completed'} />
                     <div className="flex-1 min-w-0">
