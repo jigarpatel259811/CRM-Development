@@ -153,7 +153,7 @@ const Dashboard = () => {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {mockActivities.slice(0, 4).map((activity) => {
+                {activities.map((activity) => {
                   const activityIcons = {
                     email: Mail,
                     call: Activity,
