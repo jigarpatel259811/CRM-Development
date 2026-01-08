@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { mockActivities } from '../../mock';
+import React, { useState, useEffect } from 'react';
+import { activitiesAPI } from '../../services/api';
 import { Card, CardContent } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
@@ -9,13 +9,14 @@ import { Label } from '../../components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs';
 import { useToast } from '../../hooks/use-toast';
-import { Plus, Mail, Phone, Users, FileText, Search } from 'lucide-react';
+import { Plus, Mail, Phone, Users, FileText, Search, Loader2 } from 'lucide-react';
 
 const Activities = () => {
   const { toast } = useToast();
-  const [activities, setActivities] = useState(mockActivities);
+  const [activities, setActivities] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [formData, setFormData] = useState({
     type: 'email',
     title: '',
@@ -23,6 +24,26 @@ const Activities = () => {
     description: '',
     duration: ''
   });
+
+  useEffect(() => {
+    fetchActivities();
+  }, []);
+
+  const fetchActivities = async () => {
+    try {
+      setLoading(true);
+      const response = await activitiesAPI.getAll();
+      setActivities(response.data.activities);
+    } catch (error) {
+      toast({ 
+        title: 'Error', 
+        description: 'Failed to fetch activities', 
+        variant: 'destructive' 
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const activityTypes = [
     { value: 'email', label: 'Email', icon: Mail },
