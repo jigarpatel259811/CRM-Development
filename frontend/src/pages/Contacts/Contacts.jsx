@@ -1,19 +1,20 @@
-import React, { useState } from 'react';
-import { mockContacts } from '../../mock';
+import React, { useState, useEffect } from 'react';
+import { contactsAPI } from '../../services/api';
 import { Card, CardContent } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '../../components/ui/dialog';
 import { Label } from '../../components/ui/label';
 import { useToast } from '../../hooks/use-toast';
-import { Plus, Search, Download, Upload, Mail, Phone, Building2, Pencil, Trash2 } from 'lucide-react';
+import { Plus, Search, Download, Upload, Mail, Phone, Building2, Pencil, Trash2, Loader2 } from 'lucide-react';
 
 const Contacts = () => {
   const { toast } = useToast();
-  const [contacts, setContacts] = useState(mockContacts);
+  const [contacts, setContacts] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingContact, setEditingContact] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -23,12 +24,34 @@ const Contacts = () => {
     address: ''
   });
 
-  const filteredContacts = contacts.filter(
-    (contact) =>
-      contact.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      contact.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      contact.company.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  useEffect(() => {
+    fetchContacts();
+  }, []);
+
+  const fetchContacts = async () => {
+    try {
+      setLoading(true);
+      const response = await contactsAPI.getAll({ search: searchTerm });
+      setContacts(response.data.contacts);
+    } catch (error) {
+      toast({ 
+        title: 'Error', 
+        description: 'Failed to fetch contacts', 
+        variant: 'destructive' 
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (searchTerm !== undefined) {
+        fetchContacts();
+      }
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
