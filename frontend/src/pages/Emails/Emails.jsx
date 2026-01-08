@@ -203,7 +203,7 @@ const Emails = () => {
                     </span>
                   </Button>
                   <Button variant="ghost" className="w-full justify-start">
-                    <Sent className="h-4 w-4 mr-2" />
+                    <Send className="h-4 w-4 mr-2" />
                     Sent
                   </Button>
                   <Button variant="ghost" className="w-full justify-start">
