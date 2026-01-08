@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { mockReports, mockChartData } from '../../mock';
+import React, { useState, useEffect } from 'react';
+import { reportsAPI, dashboardAPI } from '../../services/api';
+import { mockChartData } from '../../mock';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '../../components/ui/dialog';
@@ -7,17 +8,38 @@ import { Label } from '../../components/ui/label';
 import { Input } from '../../components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
 import { useToast } from '../../hooks/use-toast';
-import { Plus, Download, BarChart3, PieChart, LineChart, Calendar } from 'lucide-react';
+import { Plus, Download, BarChart3, PieChart, LineChart, Calendar, Loader2 } from 'lucide-react';
 
 const Reports = () => {
   const { toast } = useToast();
-  const [reports, setReports] = useState(mockReports);
+  const [reports, setReports] = useState([]);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [formData, setFormData] = useState({
     name: '',
     type: 'Sales',
     frequency: 'Weekly'
   });
+
+  useEffect(() => {
+    fetchReports();
+  }, []);
+
+  const fetchReports = async () => {
+    try {
+      setLoading(true);
+      const response = await reportsAPI.getAll();
+      setReports(response.data.reports);
+    } catch (error) {
+      toast({ 
+        title: 'Error', 
+        description: 'Failed to fetch reports', 
+        variant: 'destructive' 
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
