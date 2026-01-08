@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Label } from '../../components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs';
 import { useToast } from '../../hooks/use-toast';
-import { Plus, Mail, Send, Search, Star, Inbox, Sent, Archive, RefreshCw } from 'lucide-react';
+import { Plus, Mail, Send, Search, Star, Inbox, Archive, RefreshCw } from 'lucide-react';
 
 const Emails = () => {
   const { toast } = useToast();
