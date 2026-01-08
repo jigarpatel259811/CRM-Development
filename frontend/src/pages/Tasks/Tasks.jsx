@@ -113,7 +113,7 @@ const Tasks = () => {
             <div className="flex-shrink-0 pt-1">
               <Checkbox
                 checked={task.status === 'Completed'}
-                onCheckedChange={() => handleToggleComplete(task.id)}
+                onCheckedChange={() => handleToggleComplete(task.id, task.status)}
               />
             </div>
             <div className="flex-1">
