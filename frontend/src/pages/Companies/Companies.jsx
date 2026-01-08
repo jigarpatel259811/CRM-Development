@@ -285,7 +285,8 @@ const Companies = () => {
                 </div>
               </CardContent>
             </Card>
-          ))}
+          ))
+          )}
         </div>
       </div>
     </div>
