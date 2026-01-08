@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { mockTasks } from '../../mock';
+import React, { useState, useEffect } from 'react';
+import { tasksAPI } from '../../services/api';
 import { Card, CardContent } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
@@ -10,13 +10,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs';
 import { Checkbox } from '../../components/ui/checkbox';
 import { useToast } from '../../hooks/use-toast';
-import { Plus, Search, Calendar, User, CheckCircle } from 'lucide-react';
+import { Plus, Search, Calendar, User, CheckCircle, Loader2 } from 'lucide-react';
 
 const Tasks = () => {
   const { toast } = useToast();
-  const [tasks, setTasks] = useState(mockTasks);
+  const [tasks, setTasks] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [formData, setFormData] = useState({
     title: '',
     description: '',
@@ -25,6 +26,26 @@ const Tasks = () => {
     assignedTo: 'John Doe',
     contact: ''
   });
+
+  useEffect(() => {
+    fetchTasks();
+  }, []);
+
+  const fetchTasks = async () => {
+    try {
+      setLoading(true);
+      const response = await tasksAPI.getAll();
+      setTasks(response.data.tasks);
+    } catch (error) {
+      toast({ 
+        title: 'Error', 
+        description: 'Failed to fetch tasks', 
+        variant: 'destructive' 
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const filteredTasks = tasks.filter(
     (task) =>
