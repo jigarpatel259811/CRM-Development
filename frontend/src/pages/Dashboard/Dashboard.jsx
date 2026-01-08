@@ -94,7 +94,7 @@ const Dashboard = () => {
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
-                {mockChartData.salesTrend.map((item, index) => (
+                {chartData.salesTrend.map((item, index) => (
                   <div key={index} className="flex items-center justify-between">
                     <span className="text-sm font-medium text-gray-600">{item.month}</span>
                     <div className="flex items-center gap-3 flex-1 ml-4">
