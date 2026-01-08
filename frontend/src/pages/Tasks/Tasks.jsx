@@ -57,27 +57,35 @@ const Tasks = () => {
     return filteredTasks.filter((task) => task.status === status);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const newTask = {
-      id: Date.now().toString(),
-      ...formData,
-      status: 'Todo'
-    };
-    setTasks([...tasks, newTask]);
-    toast({ title: 'Task created successfully' });
-    setIsDialogOpen(false);
-    resetForm();
+    try {
+      await tasksAPI.create(formData);
+      toast({ title: 'Task created successfully' });
+      setIsDialogOpen(false);
+      resetForm();
+      fetchTasks();
+    } catch (error) {
+      toast({ 
+        title: 'Error', 
+        description: error.response?.data?.detail || 'Failed to create task',
+        variant: 'destructive' 
+      });
+    }
   };
 
-  const handleToggleComplete = (taskId) => {
-    setTasks(
-      tasks.map((task) =>
-        task.id === taskId
-          ? { ...task, status: task.status === 'Completed' ? 'Todo' : 'Completed' }
-          : task
-      )
-    );
+  const handleToggleComplete = async (taskId, currentStatus) => {
+    const newStatus = currentStatus === 'Completed' ? 'Todo' : 'Completed';
+    try {
+      await tasksAPI.toggleComplete(taskId, newStatus);
+      fetchTasks();
+    } catch (error) {
+      toast({ 
+        title: 'Error', 
+        description: 'Failed to update task',
+        variant: 'destructive' 
+      });
+    }
   };
 
   const resetForm = () => {
