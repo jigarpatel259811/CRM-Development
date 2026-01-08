@@ -41,17 +41,21 @@ const Reports = () => {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const newReport = {
-      id: Date.now().toString(),
-      ...formData,
-      lastRun: new Date().toISOString().split('T')[0]
-    };
-    setReports([...reports, newReport]);
-    toast({ title: 'Report created successfully' });
-    setIsDialogOpen(false);
-    resetForm();
+    try {
+      await reportsAPI.create(formData);
+      toast({ title: 'Report created successfully' });
+      setIsDialogOpen(false);
+      resetForm();
+      fetchReports();
+    } catch (error) {
+      toast({ 
+        title: 'Error', 
+        description: error.response?.data?.detail || 'Failed to create report',
+        variant: 'destructive' 
+      });
+    }
   };
 
   const resetForm = () => {
