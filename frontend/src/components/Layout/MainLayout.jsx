@@ -49,9 +49,9 @@ const MainLayout = () => {
         {/* Logo */}
         <div className="h-16 flex items-center justify-between px-4 border-b border-gray-200">
           {sidebarOpen ? (
-            <h1 className="text-xl font-bold text-gray-900">Zoho CRM</h1>
+            <h1 className="text-xl font-bold text-gray-900">Human's AI CRM</h1>
           ) : (
-            <span className="text-xl font-bold text-blue-600">Z</span>
+            <span className="text-xl font-bold text-blue-600">H</span>
           )}
           <Button
             variant="ghost"
