@@ -1,19 +1,20 @@
-import React, { useState } from 'react';
-import { mockCompanies } from '../../mock';
+import React, { useState, useEffect } from 'react';
+import { companiesAPI } from '../../services/api';
 import { Card, CardContent } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '../../components/ui/dialog';
 import { Label } from '../../components/ui/label';
 import { useToast } from '../../hooks/use-toast';
-import { Plus, Search, Building2, Users, DollarSign, Pencil, Trash2, Globe } from 'lucide-react';
+import { Plus, Search, Building2, Users, DollarSign, Pencil, Trash2, Globe, Loader2 } from 'lucide-react';
 
 const Companies = () => {
   const { toast } = useToast();
-  const [companies, setCompanies] = useState(mockCompanies);
+  const [companies, setCompanies] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingCompany, setEditingCompany] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [formData, setFormData] = useState({
     name: '',
     industry: '',
@@ -24,11 +25,34 @@ const Companies = () => {
     revenue: ''
   });
 
-  const filteredCompanies = companies.filter(
-    (company) =>
-      company.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      company.industry.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  useEffect(() => {
+    fetchCompanies();
+  }, []);
+
+  const fetchCompanies = async () => {
+    try {
+      setLoading(true);
+      const response = await companiesAPI.getAll({ search: searchTerm });
+      setCompanies(response.data.companies);
+    } catch (error) {
+      toast({ 
+        title: 'Error', 
+        description: 'Failed to fetch companies', 
+        variant: 'destructive' 
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (searchTerm !== undefined) {
+        fetchCompanies();
+      }
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
