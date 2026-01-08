@@ -229,7 +229,16 @@ const Companies = () => {
 
         {/* Companies Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredCompanies.map((company) => (
+          {loading ? (
+            <div className="col-span-3 flex items-center justify-center py-12">
+              <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+            </div>
+          ) : companies.length === 0 ? (
+            <div className="col-span-3 text-center py-12 text-gray-500">
+              No companies found. Add your first company to get started!
+            </div>
+          ) : (
+            companies.map((company) => (
             <Card key={company.id} className="hover:shadow-lg transition-shadow">
               <CardContent className="p-6">
                 <div className="flex items-start justify-between mb-4">
