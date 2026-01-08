@@ -306,6 +306,7 @@ const Contacts = () => {
                 </tbody>
               </table>
             </div>
+            )}
           </CardContent>
         </Card>
       </div>
