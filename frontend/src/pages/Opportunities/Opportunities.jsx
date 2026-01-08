@@ -46,18 +46,25 @@ const Opportunities = () => {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const newOpportunity = {
-      id: Date.now().toString(),
-      ...formData,
-      amount: parseFloat(formData.amount),
-      probability: parseInt(formData.probability)
-    };
-    setOpportunities([...opportunities, newOpportunity]);
-    toast({ title: 'Opportunity created successfully' });
-    setIsDialogOpen(false);
-    resetForm();
+    try {
+      await opportunitiesAPI.create({
+        ...formData,
+        amount: parseFloat(formData.amount),
+        probability: parseInt(formData.probability)
+      });
+      toast({ title: 'Opportunity created successfully' });
+      setIsDialogOpen(false);
+      resetForm();
+      fetchOpportunities();
+    } catch (error) {
+      toast({ 
+        title: 'Error', 
+        description: error.response?.data?.detail || 'Failed to create opportunity',
+        variant: 'destructive' 
+      });
+    }
   };
 
   const resetForm = () => {
@@ -77,15 +84,21 @@ const Opportunities = () => {
     e.dataTransfer.setData('opportunityId', opportunityId);
   };
 
-  const handleDrop = (e, newStage) => {
+  const handleDrop = async (e, newStage) => {
     e.preventDefault();
     const opportunityId = e.dataTransfer.getData('opportunityId');
-    setOpportunities(
-      opportunities.map((opp) =>
-        opp.id === opportunityId ? { ...opp, stage: newStage } : opp
-      )
-    );
-    toast({ title: 'Opportunity moved', description: `Moved to ${newStage}` });
+    
+    try {
+      await opportunitiesAPI.updateStage(opportunityId, newStage);
+      toast({ title: 'Opportunity moved', description: `Moved to ${newStage}` });
+      fetchOpportunities();
+    } catch (error) {
+      toast({ 
+        title: 'Error', 
+        description: 'Failed to update stage',
+        variant: 'destructive' 
+      });
+    }
   };
 
   const handleDragOver = (e) => {
