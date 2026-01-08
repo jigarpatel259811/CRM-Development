@@ -62,18 +62,21 @@ const Activities = () => {
     return filteredActivities.filter((activity) => activity.type === type);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const newActivity = {
-      id: Date.now().toString(),
-      ...formData,
-      date: new Date().toISOString(),
-      user: 'Current User'
-    };
-    setActivities([newActivity, ...activities]);
-    toast({ title: 'Activity logged successfully' });
-    setIsDialogOpen(false);
-    resetForm();
+    try {
+      await activitiesAPI.create(formData);
+      toast({ title: 'Activity logged successfully' });
+      setIsDialogOpen(false);
+      resetForm();
+      fetchActivities();
+    } catch (error) {
+      toast({ 
+        title: 'Error', 
+        description: error.response?.data?.detail || 'Failed to log activity',
+        variant: 'destructive' 
+      });
+    }
   };
 
   const resetForm = () => {
