@@ -324,6 +324,7 @@ const Opportunities = () => {
             );
           })}
         </div>
+        )}
       </div>
     </div>
   );
