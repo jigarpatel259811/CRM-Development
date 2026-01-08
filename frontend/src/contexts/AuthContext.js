@@ -1,5 +1,5 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
-import { mockUsers } from '../mock';
+import { authAPI } from '../services/api';
 
 const AuthContext = createContext(null);
 
@@ -17,30 +17,33 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const login = async (email, password) => {
-    // Mock login - in real app, this would call backend API
-    const foundUser = mockUsers.find(u => u.email === email);
-    if (foundUser && password) {
-      const userData = { ...foundUser, token: 'mock-jwt-token' };
+    try {
+      const response = await authAPI.login({ email, password });
+      const userData = { ...response.data.user, token: response.data.token };
       setUser(userData);
       localStorage.setItem('crm_user', JSON.stringify(userData));
       return { success: true, user: userData };
+    } catch (error) {
+      return { 
+        success: false, 
+        error: error.response?.data?.detail || 'Invalid credentials' 
+      };
     }
-    return { success: false, error: 'Invalid credentials' };
   };
 
   const register = async (name, email, password, role) => {
-    // Mock register
-    const newUser = {
-      id: Date.now().toString(),
-      name,
-      email,
-      role: role || 'Sales Rep',
-      avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${name}`,
-      token: 'mock-jwt-token'
-    };
-    setUser(newUser);
-    localStorage.setItem('crm_user', JSON.stringify(newUser));
-    return { success: true, user: newUser };
+    try {
+      const response = await authAPI.register({ name, email, password, role: role || 'Sales Rep' });
+      const userData = { ...response.data.user, token: response.data.token };
+      setUser(userData);
+      localStorage.setItem('crm_user', JSON.stringify(userData));
+      return { success: true, user: userData };
+    } catch (error) {
+      return { 
+        success: false, 
+        error: error.response?.data?.detail || 'Registration failed' 
+      };
+    }
   };
 
   const logout = () => {
