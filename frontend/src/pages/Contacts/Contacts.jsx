@@ -53,24 +53,26 @@ const Contacts = () => {
     return () => clearTimeout(timer);
   }, [searchTerm]);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (editingContact) {
-      setContacts(contacts.map(c => c.id === editingContact.id ? { ...c, ...formData } : c));
-      toast({ title: 'Contact updated successfully' });
-    } else {
-      const newContact = {
-        id: Date.now().toString(),
-        ...formData,
-        status: 'Active',
-        createdAt: new Date().toISOString().split('T')[0],
-        lastContact: new Date().toISOString().split('T')[0]
-      };
-      setContacts([...contacts, newContact]);
-      toast({ title: 'Contact created successfully' });
+    try {
+      if (editingContact) {
+        await contactsAPI.update(editingContact.id, formData);
+        toast({ title: 'Contact updated successfully' });
+      } else {
+        await contactsAPI.create(formData);
+        toast({ title: 'Contact created successfully' });
+      }
+      setIsDialogOpen(false);
+      resetForm();
+      fetchContacts();
+    } catch (error) {
+      toast({ 
+        title: 'Error', 
+        description: error.response?.data?.detail || 'Operation failed',
+        variant: 'destructive' 
+      });
     }
-    setIsDialogOpen(false);
-    resetForm();
   };
 
   const handleEdit = (contact) => {
